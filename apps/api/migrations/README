@@ -1,0 +1,5 @@
+Alembic migrations for the Schorder API.
+
+Run from apps/api:
+
+    .venv\Scripts\python.exe -m alembic upgrade head
