@@ -3,11 +3,10 @@
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import create_engine
-from sqlalchemy.pool import NullPool
 
 from schorder.platform.audit.models import AuditLog  # noqa: F401
 from schorder.platform.config import get_settings
+from schorder.platform.database import build_engine
 from schorder.platform.database.base import Base
 from schorder.platform.outbox.models import OutboxEvent  # noqa: F401
 
@@ -17,7 +16,8 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
-database_url = get_settings().database_url
+settings = get_settings()
+database_url = settings.database_url
 config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 
@@ -39,7 +39,7 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     """Apply migrations through a short-lived connection."""
 
-    connectable = create_engine(database_url, poolclass=NullPool)
+    connectable = build_engine(settings, use_null_pool=True)
     with connectable.connect() as connection:
         context.configure(
             connection=connection,

@@ -93,6 +93,8 @@ HTTP request
 
 - `SCHORDER_DATABASE_URL`：同步 psycopg SQLAlchemy URL。
 - `SCHORDER_TEST_DATABASE_URL`：真实 PostgreSQL 测试库。
+- `SCHORDER_DATABASE_CONNECT_TIMEOUT_SECONDS`：数据库建立连接超时（1–60 秒，默认 3）。
+- `SCHORDER_DATABASE_POOL_TIMEOUT_SECONDS`：连接池等待连接超时（1–60 秒，默认 5）。
 - `SCHORDER_REDIS_URL`：Redis 连接。
 - `SCHORDER_S3_*`：标准 S3 兼容对象存储配置；应用不依赖 RustFS 专有接口。
 

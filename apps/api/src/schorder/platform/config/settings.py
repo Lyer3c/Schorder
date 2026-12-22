@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[6]
@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     database_url: str = "postgresql+psycopg://schorder:change-me@localhost:5432/schorder"
     test_database_url: str | None = None
+    database_connect_timeout_seconds: int = Field(default=3, ge=1, le=60)
+    database_pool_timeout_seconds: int = Field(default=5, ge=1, le=60)
     redis_url: str = "redis://localhost:6379/0"
     s3_endpoint: str = "http://localhost:9000"
     s3_access_key: SecretStr = SecretStr("schorder-local")
