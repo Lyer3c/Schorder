@@ -45,8 +45,8 @@ describe("App shell", () => {
       data: {
         status: "ready",
         checks: {
-          database: { status: "ok", detail: null },
-          redis: { status: "ok", detail: null },
+          database: { status: "ok" },
+          redis: { status: "ok" },
         },
       },
       response: new Response(null, { status: 200 }),

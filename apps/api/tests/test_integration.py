@@ -33,8 +33,8 @@ def test_readiness_reports_database_and_redis() -> None:
     assert response.json() == {
         "status": "ready",
         "checks": {
-            "database": {"status": "ok", "detail": None},
-            "redis": {"status": "ok", "detail": None},
+            "database": {"status": "ok"},
+            "redis": {"status": "ok"},
         },
     }
 

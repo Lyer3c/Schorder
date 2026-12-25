@@ -33,4 +33,4 @@ python ..\..\scripts\dev.py api
 python ..\..\scripts\dev.py integration-test
 ```
 
-也可以从仓库根使用相同脚本。API 默认监听 `127.0.0.1:8000`，健康检查不依赖对象存储；`/health/ready` 检查 PostgreSQL 与 Redis。
+也可以从仓库根使用相同脚本。API 默认监听 `127.0.0.1:8000`，健康检查不依赖对象存储；`/health/ready` 检查 PostgreSQL 与 Redis，公开响应只返回每个依赖的状态，失败诊断写入服务端日志。

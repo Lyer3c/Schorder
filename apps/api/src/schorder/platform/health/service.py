@@ -1,11 +1,16 @@
 """Readiness probes for required local and production dependencies."""
 
+import logging
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
 from sqlalchemy import Engine, text
 
 CheckState = Literal["ok", "error"]
+PublicCode = Literal["DATABASE_UNAVAILABLE", "REDIS_UNAVAILABLE"]
+
+logger = logging.getLogger("schorder.health")
+detail_logger = logging.getLogger("schorder.health.detail")
 
 
 class RedisPing(Protocol):
@@ -17,7 +22,6 @@ class RedisPing(Protocol):
 @dataclass(frozen=True, slots=True)
 class DependencyCheck:
     status: CheckState
-    detail: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,16 +52,46 @@ class ReadinessProbe:
             with self._engine.connect() as connection:
                 connection.execute(text("SELECT 1"))
         except Exception as exc:
-            # Readiness must report dependency failure without exposing the exception message.
-
-            return DependencyCheck(status="error", detail=type(exc).__name__)
+            self._record_failure(
+                dependency="database",
+                public_code="DATABASE_UNAVAILABLE",
+                exc=exc,
+            )
+            return DependencyCheck(status="error")
         return DependencyCheck(status="ok")
 
     def _check_redis(self) -> DependencyCheck:
         try:
             self._redis.ping()
         except Exception as exc:
-            # Readiness must report dependency failure without exposing the exception message.
-
-            return DependencyCheck(status="error", detail=type(exc).__name__)
+            self._record_failure(
+                dependency="redis",
+                public_code="REDIS_UNAVAILABLE",
+                exc=exc,
+            )
+            return DependencyCheck(status="error")
         return DependencyCheck(status="ok")
+
+    @staticmethod
+    def _record_failure(
+        *,
+        dependency: str,
+        public_code: PublicCode,
+        exc: Exception,
+    ) -> None:
+        logger.warning(
+            "readiness_check_failed",
+            extra={
+                "dependency": dependency,
+                "public_code": public_code,
+                "error_type": type(exc).__name__,
+            },
+        )
+        detail_logger.debug(
+            "readiness_check_failed_detail",
+            extra={
+                "dependency": dependency,
+                "public_code": public_code,
+            },
+            exc_info=(type(exc), exc, exc.__traceback__),
+        )

@@ -12,7 +12,16 @@ from schorder.platform.observability.request_context import get_request_id
 class JsonFormatter(logging.Formatter):
     """Render one log event as a JSON object without interpolating secrets."""
 
-    _optional_fields = ("http_method", "http_path", "http_status", "duration_ms", "service")
+    _optional_fields = (
+        "http_method",
+        "http_path",
+        "http_status",
+        "duration_ms",
+        "service",
+        "dependency",
+        "public_code",
+        "error_type",
+    )
 
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, Any] = {

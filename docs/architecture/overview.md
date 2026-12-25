@@ -101,7 +101,7 @@ HTTP request
 ## 6. 健康检查与对象存储
 
 - `/health/live` 只证明 API 进程能响应请求。
-- `/health/ready` 当前检查 PostgreSQL 和 Redis，因为它们是 M0 请求服务的必需依赖。
+- `/health/ready` 当前检查 PostgreSQL 和 Redis，因为它们是 M0 请求服务的必需依赖。公开响应只返回顶层状态与每个依赖的 `ok`/`error`，不暴露异常类型、异常文本或堆栈；服务端概要日志记录依赖名、稳定错误码和异常类型，详细异常文本与 traceback 仅在受控的 DEBUG 日志中记录。
 - RustFS 在 Compose 中健康检查并创建开发桶；M0 API 尚未提供文件上传，因此对象存储不参与 core readiness。引入商品媒体时需要在对应模块增加适配器和专门的服务检查。
 
 本地服务端口默认绑定到 `127.0.0.1`。这不是生产安全边界，只是限制本地开发时被局域网意外访问。

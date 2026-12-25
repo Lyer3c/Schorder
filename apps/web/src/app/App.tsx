@@ -63,7 +63,7 @@ function HomePage() {
                 label: name,
                 children: (
                   <Tag color={check.status === "ok" ? "success" : "error"}>
-                    {check.status === "ok" ? "OK" : check.detail ?? "ERROR"}
+                    {check.status === "ok" ? "OK" : "ERROR"}
                   </Tag>
                 ),
               }))}

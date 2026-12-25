@@ -50,8 +50,6 @@ export interface components {
     schemas: {
         /** DependencyCheckResponse */
         DependencyCheckResponse: {
-            /** Detail */
-            detail?: string | null;
             /**
              * Status
              * @enum {string}

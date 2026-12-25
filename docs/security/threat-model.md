@@ -28,7 +28,7 @@ Docker host  -->  local service containers
 
 - `.env` 被忽略，仓库只保留 `.env.example` 占位值。
 - PostgreSQL、Redis、RustFS 只绑定 `127.0.0.1`。
-- 响应错误不返回堆栈、SQL、token 或内部路径。
+- 响应错误不返回堆栈、SQL、token 或内部路径；健康检查不返回异常类型或异常文本，诊断详情只写入服务端受控日志。
 - request ID 只接受受限字符并限制长度，避免日志注入。
 - 密码原语使用 Argon2id；高熵 token 使用 CSPRNG。
 - SQLAlchemy 模型和 session 边界已建立，禁止在业务层使用拼接 SQL。
@@ -43,7 +43,7 @@ Docker host  -->  local service containers
 |---|---|---|
 | 凭据进入 Git | `.env` 忽略、示例占位、CI 不打印 | 提交前 secret scan；生产使用 secret manager |
 | 未授权访问数据库 | 只绑定 localhost | 生产网络隔离、账号最小权限、TLS、备份权限 |
-| 通过错误响应窥探内部 | 统一错误 envelope、隐藏堆栈 | 日志仍可能包含路径，需生产脱敏与访问控制 |
+| 通过错误响应窥探内部 | 统一错误 envelope、隐藏堆栈；健康检查只返回安全状态 | 日志仍可能包含路径或异常文本，需生产脱敏与访问控制 |
 | 请求 ID 注入日志 | 字符/长度校验，JSON 编码 | 日志存储访问控制和保留策略 |
 | Docker Hub/镜像代理被篡改 | 使用固定版本/官方来源，记录摘要 | 生产镜像扫描、签名和 digest 固定 |
 | 本地开发 API 被局域网访问 | 默认仅 localhost | 禁止将开发端口暴露公网；部署时使用反向代理 |

@@ -3,17 +3,6 @@
     "schemas": {
       "DependencyCheckResponse": {
         "properties": {
-          "detail": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Detail"
-          },
           "status": {
             "enum": [
               "ok",

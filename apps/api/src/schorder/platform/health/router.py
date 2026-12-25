@@ -19,7 +19,6 @@ class LiveResponse(BaseModel):
 
 class DependencyCheckResponse(BaseModel):
     status: Literal["ok", "error"]
-    detail: str | None = None
 
 
 class ReadyResponse(BaseModel):
@@ -51,7 +50,7 @@ def ready(request: Request, response: Response) -> ReadyResponse:
     return ReadyResponse(
         status="ready" if result.ready else "unavailable",
         checks={
-            name: DependencyCheckResponse(status=check.status, detail=check.detail)
+            name: DependencyCheckResponse(status=check.status)
             for name, check in result.checks.items()
         },
     )
