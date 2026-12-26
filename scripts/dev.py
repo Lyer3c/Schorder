@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -14,6 +15,9 @@ VENV = API / ".venv"
 ENV_FILE = ROOT / ".env"
 ENV_EXAMPLE = ROOT / ".env.example"
 COMPOSE = ROOT / "infra" / "compose.yaml"
+CI_WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
+IMAGE_LINE = re.compile(r"^\s*image:\s*(\S+)", re.MULTILINE)
+DIGEST_SUFFIX = re.compile(r"@sha256:[0-9a-f]{64}$")
 PYPI_MIRROR = "https://pypi.tuna.tsinghua.edu.cn/simple"
 
 
@@ -104,6 +108,26 @@ def compose(*args: str, env: dict[str, str] | None = None) -> None:
     docker = command("docker")
     base = [docker, "compose", "--env-file", str(ENV_FILE), "-f", str(COMPOSE)]
     run([*base, *args], cwd=ROOT, env=env)
+
+
+def check_images(_args: argparse.Namespace) -> None:
+    """Require every declared container image to be pinned by a SHA-256 digest."""
+
+    errors: list[str] = []
+    for path in (COMPOSE, CI_WORKFLOW):
+        text = path.read_text(encoding="utf-8")
+        references = [match.group(1).strip("'\"") for match in IMAGE_LINE.finditer(text)]
+        if not references:
+            errors.append(f"{path.relative_to(ROOT)}: no image references found")
+            continue
+        for reference in references:
+            if DIGEST_SUFFIX.search(reference) is None:
+                errors.append(
+                    f"{path.relative_to(ROOT)}: image is not pinned by digest: {reference}"
+                )
+    if errors:
+        raise SystemExit("\n".join(errors))
+    print("All container images are pinned by digest.")
 
 
 def bootstrap(_args: argparse.Namespace) -> None:
@@ -246,6 +270,7 @@ def verify(_args: argparse.Namespace) -> None:
     run([command("pnpm"), "--filter", "@schorder/web", "typecheck"], cwd=ROOT)
     run([command("pnpm"), "--filter", "@schorder/web", "test"], cwd=ROOT)
     run([command("pnpm"), "--filter", "@schorder/web", "build"], cwd=ROOT)
+    check_images(_args)
     compose("config", "--quiet")
 
 
@@ -263,6 +288,7 @@ def build_parser() -> argparse.ArgumentParser:
         "generate-api": generate_api,
         "integration-test": integration_tests,
         "security": security,
+        "check-images": check_images,
         "verify": verify,
     }
     for name, handler in commands.items():

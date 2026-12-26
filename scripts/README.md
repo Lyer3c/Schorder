@@ -12,6 +12,7 @@ python scripts/dev.py web
 python scripts/dev.py generate-api
 python scripts/dev.py integration-test
 python scripts/dev.py security
+python scripts/dev.py check-images
 python scripts/dev.py verify
 ```
 
@@ -20,3 +21,6 @@ stops the containers without deleting their named volumes.
 
 The scripts use the repository root `.env` and never print secret values. Python dependencies
 are locked in `apps/api/requirements*.txt`; frontend dependencies are locked by `pnpm-lock.yaml`.
+
+`check-images` verifies that every image reference in `infra/compose.yaml` and
+`.github/workflows/ci.yml` includes a SHA-256 digest. `verify` runs the same check.

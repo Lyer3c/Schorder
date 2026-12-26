@@ -46,4 +46,10 @@ python scripts/dev.py down
 - 默认只绑定 `127.0.0.1`，不要将开发端口直接暴露公网。
 - `.env` 只用于本地真实值，不进入 Git。
 - 修改环境变量不会自动改写已有数据库或对象存储卷。
-- Compose 使用官方镜像名称；受限网络可通过可信 registry mirror 获取同一镜像，但不要把第三方 mirror 名称写死进项目。
+- Compose 使用官方镜像名称并按 digest 固定；受限网络应配置保留同一 digest 的可信 registry mirror，不要把第三方 mirror 名称写死进项目。
+
+## 镜像固定与升级
+
+- `infra/compose.yaml` 和 `.github/workflows/ci.yml` 的镜像引用统一使用 `name:tag@sha256:<64位>`。
+- `python scripts/dev.py check-images` 会检查这两个文件；`verify` 与 CI 都会运行该检查。
+- 升级镜像时，先确认目标版本及 digest，再同步修改 Compose、CI 与相关文档，最后运行验证和真实容器启动测试。

@@ -9,8 +9,9 @@ Schorder 未来需要保存商品图片等文件。关系数据库不适合直�
 
 ## 决策
 
-- 本地开发对象存储使用 `rustfs/rustfs:1.0.0-alpha.83`。
-- 使用官方 `rustfs/rc` 客户端创建开发桶。
+- 本地开发对象存储使用 `rustfs/rustfs:1.0.0-alpha.83@sha256:1cfa82fb394a7c6a4ffc24f5333b52afee608d258503f94b37fcce5cc965c896`。
+- 使用官方 `rustfs/rc:v0.1.40@sha256:2efea3a709947d58b6d501aa62272dad09970de8225664875e7b3f733d558f43` 客户端创建开发桶。
+- 本地开发镜像保留可读版本 tag 并固定 digest；升级必须显式修改 digest，并由 CI 校验。
 - 应用只依赖 S3 兼容接口和 `SCHORDER_S3_*` 配置，不导入 RustFS 专有 API。
 - RustFS 只用于本地开发；生产对象存储通过 adapter 和环境配置替换。
 
